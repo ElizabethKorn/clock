@@ -1,20 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 
-export default function Clock({ id, name, timezone, onRemove }) {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const timeStr = new Intl.DateTimeFormat("en-US", {
+export default function Clock({ id, name, offset, now, onRemove }) {
+  const localTime = new Date(now.getTime() + offset * 60 * 60 * 1000);
+  const timeStr = localTime.toLocaleTimeString("ru-RU", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-    timeZone: timezone,
-  }).format(now);
+  });
 
   return (
     <div

@@ -1,16 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Clock from "./Clock";
 
 export default function WorldClocks() {
   const [clocks, setClocks] = useState([]);
-  const [newClock, setNewClock] = useState({ name: "", timezone: "" });
+  const [now, setNow] = useState(new Date());
+  const [newClock, setNewClock] = useState({ name: "", offset: "" });
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const removeClock = (id) => setClocks(clocks.filter((c) => c.id !== id));
 
   const addClock = () => {
-    if (newClock.name.trim() && newClock.timezone.trim()) {
-      setClocks([...clocks, { id: Date.now(), ...newClock }]);
-      setNewClock({ name: "", timezone: "" });
+    if (newClock.name.trim() && newClock.offset !== "") {
+      setClocks([
+        ...clocks,
+        {
+          id: Date.now(),
+          name: newClock.name,
+          offset: Number(newClock.offset),
+        },
+      ]);
+      setNewClock({ name: "", offset: "" });
     }
   };
 
@@ -23,7 +36,8 @@ export default function WorldClocks() {
             key={c.id}
             id={c.id}
             name={c.name}
-            timezone={c.timezone}
+            offset={c.offset}
+            now={now}
             onRemove={removeClock}
           />
         ))}
@@ -37,12 +51,10 @@ export default function WorldClocks() {
           style={{ marginRight: 10, padding: 5 }}
         />
         <input
-          type="text"
-          value={newClock.timezone}
-          onChange={(e) =>
-            setNewClock({ ...newClock, timezone: e.target.value })
-          }
-          placeholder="Временная зона (например, Europe/Moscow)"
+          type="number"
+          value={newClock.offset}
+          onChange={(e) => setNewClock({ ...newClock, offset: e.target.value })}
+          placeholder="Смещение от UTC (например, 3 для Москвы)"
           style={{ marginRight: 10, padding: 5 }}
         />
         <button onClick={addClock} style={{ padding: 5 }}>
